@@ -1,41 +1,62 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, MapPin, Search } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { provinces, type Province } from '../data/content';
+import { provinces } from '../data/content';
+import { provinceById } from '../data/worldBible';
 import { ArchiveTag } from './SiteLayout';
 
 type ContinentFilter = 'west' | 'east';
 
-function provinceDescription(province: Province) {
-  return province.summary ?? 'Название провинции зафиксировано в рабочей документации; согласованного публичного описания региона пока нет.';
-}
-
 export function MapExplorer() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialContinent: ContinentFilter = searchParams.get('continent') === 'east' ? 'east' : 'west';
-  const firstProvince = provinces.find((province) => province.continent === initialContinent) ?? provinces[0];
+  const requestedProvince = provinces.find((province) => province.id === searchParams.get('province') && province.continent === initialContinent);
+  const firstProvince = requestedProvince ?? provinces.find((province) => province.continent === initialContinent) ?? provinces[0];
   const [continent, setContinent] = useState<ContinentFilter>(initialContinent);
   const [selectedId, setSelectedId] = useState(firstProvince.id);
   const [query, setQuery] = useState('');
-  const visibleProvinces = useMemo(
-    () => provinces.filter((province) => province.continent === continent && province.name.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru'))),
-    [continent, query],
-  );
+  const visibleProvinces = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase('ru').replaceAll('ё', 'е');
+    return provinces.filter((province) => {
+      if (province.continent !== continent) return false;
+      const dossier = provinceById[province.id];
+      const haystack = `${province.id} ${province.name} ${dossier?.landscape ?? ''} ${dossier?.searchTerms ?? ''}`.toLocaleLowerCase('ru').replaceAll('ё', 'е');
+      return !normalizedQuery || haystack.includes(normalizedQuery);
+    });
+  }, [continent, query]);
   const selected = provinces.find((province) => province.id === selectedId) ?? provinces[0];
+  const selectedDossier = provinceById[selected.id];
+
+  useEffect(() => {
+    const nextContinent: ContinentFilter = searchParams.get('continent') === 'east' ? 'east' : 'west';
+    const requested = provinces.find((province) => province.id === searchParams.get('province') && province.continent === nextContinent);
+    const fallback = provinces.find((province) => province.continent === nextContinent) ?? provinces[0];
+    setContinent(nextContinent);
+    setSelectedId((requested ?? fallback).id);
+  }, [searchParams]);
 
   const selectContinent = (next: ContinentFilter) => {
     setContinent(next);
     setQuery('');
+    const first = provinces.find((province) => province.continent === next);
     setSearchParams((current) => {
       const updated = new URLSearchParams(current);
       updated.set('continent', next);
+      if (first) updated.set('province', first.id);
       return updated;
     }, { replace: true });
-    const first = provinces.find((province) => province.continent === next);
     if (first) setSelectedId(first.id);
   };
 
-  const chooseProvince = (province: Province) => setSelectedId(province.id);
+  const chooseProvince = (province: typeof provinces[number]) => {
+    setSelectedId(province.id);
+    setSearchParams((current) => {
+      const updated = new URLSearchParams(current);
+      updated.set('continent', province.continent);
+      updated.set('province', province.id);
+      return updated;
+    }, { replace: true });
+  };
 
   return (
     <section className="map-explorer" id="karta" aria-labelledby="map-title">
@@ -99,12 +120,14 @@ export function MapExplorer() {
           <div className="map-selected-title">
             <ArchiveTag>{selected.continent === 'west' ? 'ДИКОБЕРЕЖЬЕ' : 'КОЛЫБЕЛЬ'}</ArchiveTag>
             <h3>{selected.name}</h3>
-            {selected.biome && <p className="map-biome">{selected.biome}</p>}
+            {selectedDossier && <p className="map-biome">{selectedDossier.landscape}</p>}
+            {selectedDossier && <ArchiveTag tone={selectedDossier.status === 'canon' ? undefined : 'red'}>{selectedDossier.status === 'canon' ? 'КАНОН МИРА' : selectedDossier.status === 'names' ? 'ИМЯ УТВЕРЖДЕНО · ДЕТАЛИ — ПРЕДЛОЖЕНИЕ' : 'СВЕРКА ОТКРЫТА'}</ArchiveTag>}
           </div>
-          <p className="map-selected-copy">{provinceDescription(selected)}</p>
+          <p className="map-selected-copy">{selectedDossier?.summary ?? 'Подробная запись этой провинции пока не добавлена в свод.'}</p>
+          {selectedDossier && <p className="map-status-note">{selectedDossier.statusNote}</p>}
           <div className="map-source-note">
             <span>ДОКУМЕНТАЛЬНЫЙ СТАТУС</span>
-            <p>Имя — из списка провинций HOE_U. Положение маркера основано на центре из <code>world_atlas.json</code>; это схема, не точный полигон.</p>
+            <p>Положение маркера основано на центре из <code>world_atlas.json</code>; подложка и маркеры — схема, не точный полигон. Подробная запись учитывает статус имени и описания.</p>
           </div>
 
           <label className="province-search">

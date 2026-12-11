@@ -114,7 +114,10 @@ export function HomePage() {
             <div className="eyebrow"><span className="eyebrow-index">03 / ВРЕМЯ</span><span>ИСТОРИЯ МИРА</span></div>
             <h2>Семь веков<br />после Падения.</h2>
             <p>Ковчег упал не вчера. Средневековые королевства сменились эпохой пара, а железные дороги пережили войны и договоры.</p>
-            <Link className="text-link" to="/istoriya">Открыть хронологию <ArrowUpRight size={16} /></Link>
+            <div className="history-preview-links">
+              <Link className="text-link" to="/istoriya">Открыть хронологию <ArrowUpRight size={16} /></Link>
+              <Link className="text-link" to="/bibliya">Полная летопись мира <ArrowUpRight size={16} /></Link>
+            </div>
           </Reveal>
           <Reveal className="history-preview-graphic" delay={120}>
             <div className="history-current-stamp"><span>НАСТОЯЩЕЕ</span><strong>700</strong><small>ЛЕТ ПЕПЛА</small></div>
