@@ -1,5 +1,6 @@
 export const navItems = [
   { to: '/mir', label: 'Мир' },
+  { to: '/bibliya', label: 'Библия' },
   { to: '/istoriya', label: 'История' },
   { to: '/fraktsii', label: 'Фракции' },
   { to: '/transport', label: 'Транспорт' },

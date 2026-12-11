@@ -2,6 +2,7 @@ import { ArrowLeft, Compass } from 'lucide-react';
 import { Link, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from './components/SiteLayout';
 import { DevelopmentPage } from './pages/DevelopmentPage';
+import { BiblePage } from './pages/BiblePage';
 import { FactionsPage } from './pages/FactionsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
@@ -26,6 +27,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/mir" element={<WorldPage />} />
+        <Route path="/bibliya" element={<BiblePage />} />
         <Route path="/istoriya" element={<HistoryPage />} />
         <Route path="/fraktsii" element={<FactionsPage />} />
         <Route path="/transport" element={<TransportPage />} />

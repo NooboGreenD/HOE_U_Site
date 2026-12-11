@@ -1,4 +1,5 @@
-import { BookOpenText, Flame, Landmark, ScrollText } from 'lucide-react';
+import { ArrowUpRight, BookOpenText, Flame, Landmark, ScrollText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Timeline } from '../components/Timeline';
 import { ArchiveTag, PageHero, Reveal, SEO, SectionHeading } from '../components/SiteLayout';
 
@@ -31,6 +32,7 @@ export function HistoryPage() {
           <Reveal className="history-intro-copy" delay={100}>
             <p>Библия мира задаёт границы эпох, но не заполняет каждый год отдельным событием. В ленте отмечены только даты и переходы, указанные в документации.</p>
             <div className="history-source-chip"><BookOpenText size={16} /><span>Источник: docs/02_world_bible.md · §3, §8</span></div>
+            <Link className="text-link history-bible-link" to="/bibliya">Открыть полную Библию мира <ArrowUpRight size={15} /></Link>
           </Reveal>
         </div>
       </section>
